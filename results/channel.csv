@@ -1,0 +1,5 @@
+layout,connectivity,pair_variance
+separated,9.85e-17,inf
+"separated, repaired",0.243,0.612
+network,0.662,0.2
+"network, then swaps",0.794,0.193
