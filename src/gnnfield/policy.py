@@ -14,7 +14,7 @@ from importlib.resources import files
 
 import numpy as np
 
-from .field import Field
+from .field import Field, replication
 
 HIDDEN = 8
 WIDTH = 16
@@ -77,15 +77,13 @@ def fill(
     weights: dict | None = None,
     temperature: float = 1.0,
 ) -> np.ndarray:
-    """One layout with equal replication. Greedy without rng, random with rng."""
-    if field.n % v:
-        raise ValueError("the number of plots must be a multiple of v")
+    """One layout with replication as equal as possible. Greedy without rng, random with rng."""
+    left = replication(field.n, v, rng).astype(float)
     p = trained_weights() if weights is None else weights
-    r = field.n // v
+    r = field.n / v
     x, mean = static_inputs(field)
     h = embed(p, x, field.side, field.corner, mean)
     X = np.zeros((field.n, v))
-    left = np.full(v, float(r))
     for i in range(field.n):
         s = score(p, h[i], features_for(i, field, X, mean, left, r), X.T @ h / r)
         s = np.where(left > 0, s, -np.inf)

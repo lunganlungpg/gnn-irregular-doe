@@ -105,6 +105,17 @@ def random_mask(n: int, rng: np.random.Generator, grid: int = 9, split: float = 
             return mask
 
 
+def replication(n: int, v: int, rng: np.random.Generator | None = None) -> np.ndarray:
+    """Plots per treatment, as equal as possible: n = 38 plots and v = 8 give 5, 5, 5, 5, 5, 5, 4, 4.
+
+    Which treatments get one plot more is random with rng, otherwise the first ones.
+    """
+    if not 2 <= v <= n:
+        raise ValueError(f"{n} plots cannot hold {v} treatments")
+    count = n // v + (np.arange(v) < n % v)
+    return count if rng is None or n % v == 0 else rng.permutation(count)
+
+
 def information(d: np.ndarray, M: np.ndarray, v: int) -> np.ndarray:
     X = np.eye(v)[d]
     return X.T @ M @ X
