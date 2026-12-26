@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from .field import Field, connectivity, pair_variance
+from .field import Field, connectivity, pair_variance, replication
 
 
 def random_layout(field: Field, v: int, rng: np.random.Generator) -> np.ndarray:
-    """Equal replication, no other restriction."""
-    return rng.permutation(np.repeat(np.arange(v), field.n // v))
+    """Replication as equal as possible, no other restriction."""
+    return rng.permutation(np.repeat(np.arange(v), replication(field.n, v, rng)))
 
 
 def swap_gains(d: np.ndarray, field: Field, v: int) -> np.ndarray:

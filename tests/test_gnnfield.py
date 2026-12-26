@@ -99,6 +99,18 @@ def test_swap_gains_and_descent(cut, rng):
     assert swap_gains(best, cut, v).max() < 1e-9
 
 
-def test_plots_must_divide_into_treatments(cut):
-    with pytest.raises(ValueError):
-        F.fill(cut, 7)
+@pytest.mark.parametrize("v", [5, 9, 13])
+def test_any_number_of_plots(cut, rng, v):
+    """28 plots: the treatments get as many plots as possible, and at most one more or less."""
+    for d in (F.fill(cut, v), F.fill(cut, v, rng), F.random_layout(cut, v, rng)):
+        r = np.bincount(d, minlength=v)
+        assert len(d) == cut.n and r.max() - r.min() <= 1
+    chance = [F.pair_variance(F.random_layout(cut, v, rng), cut, v) for _ in range(50)]
+    best = F.improve(F.fill(cut, v), cut, v)
+    assert np.array_equal(np.bincount(best), np.bincount(F.fill(cut, v)))
+    assert F.pair_variance(best, cut, v) < np.quantile(chance, 0.1)
+
+
+def test_more_treatments_than_plots(cut):
+    with pytest.raises(ValueError, match="cannot hold"):
+        F.fill(cut, 29)
